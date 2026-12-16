@@ -20,7 +20,7 @@ workflows:
           set -e
           mkdir -p ipa
 
-          gdown --fuzzy "https://drive.google.com/file/d/1c9xEz5wWf82VL_g62hpyEM0erVihRYtE/view?usp=sharing" -O ipa/spotify.ipa
+          gdown "1c9xEz5wWf82VL_g62hpyEM0erVihRYtE" -O ipa/spotify.ipa
 
           echo "Checking downloaded IPA..."
           file ipa/spotify.ipa
