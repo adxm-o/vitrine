@@ -1,38 +1,50 @@
 
 workflows:
   vitrine-build:
-    name: Build Vitrine IPA
+    name: Build Vitrine IPA Beta 22
     instance_type: mac_mini_m2
     max_build_duration: 60
 
     environment:
       xcode: latest
 
-    inputs:
-      spotify_ipa_url:
-        description: Direct URL to your decrypted Spotify IPA
-        type: string
-
     scripts:
-      - name: Install build dependencies and Theos
+      - name: Install build dependencies
         script: |
           set -e
           brew install make dpkg ldid
-          python3 -m pip install --break-system-packages git+https://github.com/asdfzxcvbn/pyzule-rw.git
-          git clone --recursive https://github.com/theos/theos.git "$CM_BUILD_DIR/theos"
+          python3 -m pip install --break-system-packages gdown git+https://github.com/asdfzxcvbn/pyzule-rw.git
 
       - name: Download Spotify IPA
         script: |
           set -e
           mkdir -p ipa
-          curl -fL "${{ inputs.spotify_ipa_url }}" -o ipa/spotify.ipa
+
+          gdown --fuzzy "https://drive.google.com/file/d/1c9xEz5wWf82VL_g62hpyEM0erVihRYtE/view?usp=sharing" -O ipa/spotify.ipa
+
+          echo "Checking downloaded IPA..."
           file ipa/spotify.ipa
+          unzip -tq ipa/spotify.ipa
+
+          echo "Spotify IPA downloaded successfully."
+
+      - name: Install Theos
+        script: |
+          set -e
+          git clone --recursive https://github.com/theos/theos.git "$CM_BUILD_DIR/theos"
+          export THEOS="$CM_BUILD_DIR/theos"
 
       - name: Build Vitrine
         script: |
           set -e
           export THEOS="$CM_BUILD_DIR/theos"
           make release
+
+      - name: Verify IPA
+        script: |
+          set -e
+          ls -lh out/*.ipa
+          echo "Vitrine build completed."
 
     artifacts:
       - out/*.ipa
