@@ -32,7 +32,7 @@ workflows:
         script: |
           set -e
           export THEOS="$CM_BUILD_DIR/theos"
-          make release PIXIE=0
+          make release
 
     artifacts:
       - out/*.ipa
