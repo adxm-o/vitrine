@@ -1,0 +1,45 @@
+
+workflows:
+  vitrine-build:
+    name: Build Vitrine IPA Beta 24
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+
+    environment:
+      xcode: latest
+
+    scripts:
+      - name: Install build dependencies
+        script: |
+          set -e
+          brew install make dpkg ldid
+          python3 -m pip install --break-system-packages gdown git+https://github.com/asdfzxcvbn/pyzule-rw.git
+
+      - name: Download Spotify IPA
+        script: |
+          set -e
+          mkdir -p ipa
+          gdown "1Ask36dd2q9lOqHGGDl67TQvLvSQclmum" -O ipa/spotify.ipa
+          echo "Checking downloaded IPA..."
+          file ipa/spotify.ipa
+          unzip -tq ipa/spotify.ipa
+          echo "Spotify IPA downloaded successfully."
+
+      - name: Install Theos
+        script: |
+          set -e
+          git clone --recursive https://github.com/theos/theos.git "$CM_BUILD_DIR/theos"
+
+      - name: Build Vitrine
+        script: |
+          set -e
+          export THEOS="$CM_BUILD_DIR/theos"
+          make release
+
+      - name: Verify IPA
+        script: |
+          set -e
+          ls -lh out/*.ipa
+
+    artifacts:
+      - out/*.ipa
